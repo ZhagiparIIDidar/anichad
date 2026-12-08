@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 export const jikan = axios.create({
-  baseURL: import.meta.env.VITE_JIKAN_URL || 'https://api.jikan.moe/v4',
+  baseURL: import.meta.env.VITE_JIKAN_URL || 'https://api.tenrai.org/v1',
   timeout: 15000,
 })
 
