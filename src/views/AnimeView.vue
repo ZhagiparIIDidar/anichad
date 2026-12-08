@@ -7,6 +7,7 @@ import ErrorState from '@/components/ErrorState.vue'
 import { useCatalogStore } from '@/store/catalog'
 import { useListsStore } from '@/store/lists'
 import { useAuthStore } from '@/store/auth'
+import { useRatingsStore } from '@/store/ratings'
 import { useFetch, errorMessage } from '@/composables/useFetch'
 import { toCard } from '@/actions/jikan'
 
@@ -14,6 +15,7 @@ const route = useRoute()
 const catalog = useCatalogStore()
 const lists = useListsStore()
 const auth = useAuthStore()
+const ratings = useRatingsStore()
 
 const { data: anime, loading, error, execute } = useFetch(() => catalog.loadAnime(route.params.id))
 
@@ -24,6 +26,17 @@ const trailer = computed(() => anime.value?.trailer?.embed_url ?? null)
 const inFavorites = computed(() => anime.value && lists.has('favorites', anime.value.mal_id))
 const inWatchlist = computed(() => anime.value && lists.has('watchlist', anime.value.mal_id))
 const show = (v) => v ?? '—'
+const myRating = computed(() => (anime.value ? ratings.get(anime.value.mal_id)?.rating ?? 0 : 0))
+
+function rate(value) {
+  if (!value) {
+    ratings.remove(anime.value.mal_id)
+    message.success('Оценка удалена')
+    return
+  }
+  ratings.set(toCard(anime.value), value)
+  message.success(`Ваша оценка: ${value}`)
+}
 
 watch(
   () => route.params.id,
@@ -114,6 +127,12 @@ async function toggle(kind) {
           </router-link>
         </div>
 
+        <div v-if="auth.isAuth" class="anime__rating">
+          <span>Моя оценка</span>
+          <a-rate :value="myRating" :count="10" @change="rate" />
+          <span v-if="myRating" class="anime__rating-value">{{ myRating }}/10</span>
+        </div>
+
         <h2>Описание</h2>
         <p class="anime__synopsis">{{ anime.synopsis || 'Описание пока нет.' }}</p>
       </div>
@@ -181,6 +200,17 @@ async function toggle(kind) {
   flex-wrap: wrap;
   gap: 8px;
   margin: 16px 0 24px;
+}
+.anime__rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.anime__rating-value {
+  font-weight: 700;
+  color: var(--accent);
 }
 .anime__synopsis {
   white-space: pre-line;
