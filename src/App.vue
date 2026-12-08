@@ -37,6 +37,7 @@ function logout() {
             <template v-if="auth.isAuth">
               <router-link to="/favorites" class="nav__link" active-class="nav__link--active">Избранное</router-link>
               <router-link to="/watchlist" class="nav__link" active-class="nav__link--active">Watchlist</router-link>
+              <router-link to="/ratings" class="nav__link" active-class="nav__link--active">Мои оценки</router-link>
             </template>
           </nav>
 
